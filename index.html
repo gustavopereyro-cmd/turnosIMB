@@ -2,345 +2,659 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Cargar Turno</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#7a5c8e">
+<title>Agenda IMB</title>
 <style>
   * { box-sizing: border-box; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    background: #f4f5f7;
-    margin: 0;
-    padding: 16px;
-    color: #1a1a1a;
-  }
-  .card {
-    background: #fff;
-    border-radius: 14px;
-    padding: 20px;
-    max-width: 480px;
-    margin: 0 auto;
-    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
-  }
-  h1 {
-    font-size: 20px;
-    margin: 0 0 20px;
-    text-align: center;
-  }
-  label {
-    display: block;
-    font-size: 13px;
-    font-weight: 600;
-    color: #555;
-    margin: 16px 0 6px;
-  }
-  input, select {
-    width: 100%;
-    padding: 14px;
-    font-size: 16px;
-    border: 1px solid #d8dadf;
-    border-radius: 10px;
-    background: #fafafa;
-  }
-  input:focus, select:focus {
-    outline: none;
-    border-color: #4a7dfc;
-    background: #fff;
-  }
-  .staff-grid {
-    display: flex;
-    gap: 8px;
-    margin-top: 6px;
-  }
-  .staff-btn {
-    flex: 1;
-    padding: 14px 8px;
-    border-radius: 10px;
-    border: 2px solid #d8dadf;
-    background: #fafafa;
-    font-size: 14px;
-    font-weight: 600;
-    text-align: center;
-  }
-  .staff-btn.selected {
-    border-color: #4a7dfc;
-    background: #eaf0ff;
-    color: #2a56e0;
-  }
-  #resultadosBusqueda {
-    border: 1px solid #d8dadf;
-    border-top: none;
-    border-radius: 0 0 10px 10px;
-    max-height: 180px;
-    overflow-y: auto;
-    display: none;
-    background: #fff;
-  }
-  .resultado-item {
-    padding: 12px 14px;
-    border-bottom: 1px solid #eee;
-    font-size: 15px;
-  }
-  .resultado-item:active { background: #eef1ff; }
-  #pacienteSeleccionado {
-    display: none;
-    background: #eaf7ea;
-    border: 1px solid #b8dfb8;
-    border-radius: 10px;
-    padding: 12px 14px;
-    margin-top: 8px;
-    font-size: 14px;
-  }
-  #pacienteSeleccionado button {
-    background: none;
-    border: none;
-    color: #b03030;
-    font-size: 13px;
-    padding: 4px 0 0;
-  }
-  .link-nuevo {
-    display: inline-block;
-    margin-top: 8px;
-    font-size: 13px;
-    color: #4a7dfc;
-  }
-  #formNuevoPaciente { display: none; margin-top: 10px; }
-  .row2 { display: flex; gap: 10px; }
-  .row2 > div { flex: 1; }
-  button.submit {
-    width: 100%;
-    padding: 16px;
-    margin-top: 24px;
-    font-size: 16px;
-    font-weight: 700;
-    color: #fff;
-    background: #2a56e0;
-    border: none;
-    border-radius: 10px;
-  }
-  button.submit:disabled { background: #b7c3e6; }
-  #estado {
-    text-align: center;
-    margin-top: 14px;
-    font-size: 14px;
-    font-weight: 600;
-    display: none;
-  }
-  #estado.ok { color: #237a23; display: block; }
-  #estado.error { color: #b03030; display: block; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+         background: #f6f3f8; color: #222; padding-bottom: 76px; }
+  header { background: #7a5c8e; color: #fff; padding: 12px 14px; position: sticky; top: 0; z-index: 5; }
+  header h1 { margin: 0; font-size: 18px; font-weight: 600; }
+  .nav-fecha { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; gap: 6px; }
+  .nav-fecha button { background: rgba(255,255,255,.18); color: #fff; border: 0; border-radius: 8px;
+                      padding: 8px 12px; font-size: 16px; }
+  .nav-fecha .titulo-fecha { flex: 1; text-align: center; font-size: 15px; text-transform: capitalize; }
+  main { padding: 12px; max-width: 640px; margin: 0 auto; }
+  .seccion { display: none; }
+  .seccion.activa { display: block; }
+  .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px; }
+  .chip { border: 1px solid #cdbfd8; background: #fff; border-radius: 18px; padding: 6px 12px;
+          font-size: 14px; white-space: nowrap; color: #4b3a59; }
+  .chip.sel { background: #7a5c8e; color: #fff; border-color: #7a5c8e; }
+  .card { background: #fff; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px;
+          border-left: 6px solid #ccc; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+  .card .fila1 { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .card .hora { font-weight: 600; font-size: 15px; white-space: nowrap; }
+  .card .nombre { font-size: 16px; margin: 2px 0; word-break: break-word; }
+  .card .prof { font-size: 12px; color: #777; }
+  .acciones { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .btn { border: 0; border-radius: 8px; padding: 9px 12px; font-size: 14px; cursor: pointer;
+         text-decoration: none; display: inline-block; }
+  .btn-wa { background: #25d366; color: #fff; }
+  .btn-sec { background: #eee6f3; color: #4b3a59; }
+  .btn-ok { background: #e3f4e5; color: #1f7a2c; }
+  .btn-no { background: #fbe4e4; color: #a12b2b; }
+  .btn-nr { background: #fff3d6; color: #8a6100; }
+  .btn.marcado { outline: 2px solid currentColor; font-weight: 600; }
+  .btn-principal { background: #7a5c8e; color: #fff; width: 100%; padding: 14px; font-size: 16px; }
+  .btn:disabled { opacity: .5; }
+  .estado { font-size: 12px; padding: 2px 8px; border-radius: 10px; white-space: nowrap; }
+  .e-confirmado { background: #e3f4e5; color: #1f7a2c; }
+  .e-cancelo { background: #fbe4e4; color: #a12b2b; }
+  .e-no-responde { background: #fff3d6; color: #8a6100; }
+  .e-mensaje-enviado { background: #e6f0fb; color: #2a5d9f; }
+  .e-quiere-cambiar { background: #ffe0cc; color: #a04500; font-weight: 600; }
+  .card.cambiar { background: #fff6ef; }
+  .card.cancelado .nombre { text-decoration: line-through; color: #999; }
+  .aviso-cambiar { background: #ffe0cc; color: #a04500; border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; font-size: 14px; }
+  .cliente { max-width: 460px; margin: 30px auto; padding: 0 16px; text-align: center; }
+  .cliente .caja { background: #fff; border-radius: 16px; padding: 22px 18px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+  .cliente h2 { margin: 0 0 6px; color: #7a5c8e; }
+  .cliente .cuando { font-size: 18px; margin: 14px 0 20px; line-height: 1.4; }
+  .cliente .btn { width: 100%; padding: 15px; font-size: 17px; margin-top: 10px; }
+  .cliente .marca { color: #7a5c8e; font-size: 14px; margin-bottom: 14px; }
+  .dia-titulo { font-weight: 600; margin: 14px 0 6px; text-transform: capitalize; color: #4b3a59; }
+  .vacio { text-align: center; color: #888; padding: 30px 10px; }
+  .resumen { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+  .resumen div { background: #fff; border-radius: 10px; padding: 8px 4px; text-align: center; font-size: 12px; color: #666; }
+  .resumen b { display: block; font-size: 20px; color: #222; }
+  label { display: block; font-size: 13px; color: #555; margin: 12px 0 4px; }
+  input, select { width: 100%; padding: 11px; font-size: 16px; border: 1px solid #ccc; border-radius: 8px; background: #fff; }
+  .lista-busqueda { background: #fff; border: 1px solid #ddd; border-radius: 8px; max-height: 240px; overflow-y: auto; }
+  .lista-busqueda div { padding: 10px; border-bottom: 1px solid #f0f0f0; font-size: 15px; }
+  .lista-busqueda div small { color: #888; }
+  .elegida { background: #eee6f3; border-radius: 8px; padding: 10px; display: flex; justify-content: space-between; align-items: center; }
+  .horarios { display: flex; flex-wrap: wrap; gap: 6px; }
+  .horarios .chip { font-size: 15px; padding: 8px 12px; }
+  .mensaje { margin: 10px 0; padding: 10px; border-radius: 8px; display: none; font-size: 14px; }
+  .mensaje.ok { display: block; background: #e3f4e5; color: #1f7a2c; }
+  .mensaje.error { display: block; background: #fbe4e4; color: #a12b2b; }
+  .tabs { position: fixed; bottom: 0; left: 0; right: 0; display: flex; background: #fff;
+          border-top: 1px solid #ddd; z-index: 5; }
+  .tabs button { flex: 1; border: 0; background: none; padding: 10px 4px 12px; font-size: 13px; color: #777; }
+  .tabs button span { display: block; font-size: 20px; }
+  .tabs button.activa { color: #7a5c8e; font-weight: 600; }
+  .modal-fondo { position: fixed; inset: 0; background: rgba(0,0,0,.4); display: none; z-index: 10;
+                 align-items: flex-end; justify-content: center; }
+  .modal { background: #fff; width: 100%; max-width: 640px; border-radius: 16px 16px 0 0; padding: 16px;
+           max-height: 90vh; overflow-y: auto; }
+  .modal h3 { margin: 0 0 4px; }
+  .cargando { text-align: center; color: #888; padding: 20px; }
+  .check { display: flex; gap: 8px; align-items: center; margin-top: 12px; font-size: 14px; }
+  .check input { width: auto; }
+  .link-chico { background: none; border: 0; color: #7a5c8e; text-decoration: underline; font-size: 14px; padding: 8px 0; }
 </style>
 </head>
 <body>
 
-<div class="card">
-  <h1>Cargar turno</h1>
-
-  <label>Paciente</label>
-  <input type="text" id="buscarPaciente" placeholder="Escribí el nombre..." autocomplete="off">
-  <div id="resultadosBusqueda"></div>
-
-  <div id="pacienteSeleccionado">
-    ✓ <span id="nombreSeleccionado"></span> — <span id="telSeleccionado"></span>
-    <button type="button" onclick="quitarSeleccion()">Cambiar</button>
+<header>
+  <h1 id="tituloSeccion">Agenda</h1>
+  <div class="nav-fecha" id="navFecha">
+    <button onclick="moverFecha(-1)">◀</button>
+    <div class="titulo-fecha" id="textoFecha"></div>
+    <button onclick="moverFecha(1)">▶</button>
+    <button onclick="irHoy()">Hoy</button>
   </div>
+</header>
 
-  <a class="link-nuevo" id="mostrarNuevo" onclick="toggleNuevoPaciente()">+ Cargar paciente nuevo</a>
-
-  <div id="formNuevoPaciente">
-    <label>Nombre completo</label>
-    <input type="text" id="nuevoNombre" placeholder="Apellido, Nombre">
-    <label>Teléfono (WhatsApp)</label>
-    <input type="tel" id="nuevoTelefono" placeholder="11 2233 4455">
-  </div>
-
-  <label>¿Quién atiende?</label>
-  <div class="staff-grid" id="staffGrid">
-    <div class="staff-btn" data-staff="Mariana" onclick="elegirStaff('Mariana')">Mariana</div>
-    <div class="staff-btn" data-staff="Karina" onclick="elegirStaff('Karina')">Karina</div>
-    <div class="staff-btn" data-staff="Silvina" onclick="elegirStaff('Silvina')">Silvina</div>
-  </div>
-
-  <div class="row2">
-    <div>
-      <label>Fecha</label>
-      <input type="date" id="fecha">
+<main>
+  <!-- ===== AGENDA ===== -->
+  <section id="sec-agenda" class="seccion activa">
+    <div class="chips">
+      <button class="chip sel" id="vistaDia" onclick="cambiarVista('dia')">Día</button>
+      <button class="chip" id="vistaSemana" onclick="cambiarVista('semana')">Semana</button>
     </div>
-    <div>
-      <label>Hora</label>
-      <div class="row2">
-        <select id="horaH"></select>
-        <select id="horaM"></select>
+    <div class="chips" id="filtroProf"></div>
+    <div id="listaAgenda" class="cargando">Cargando…</div>
+  </section>
+
+  <!-- ===== NUEVO TURNO ===== -->
+  <section id="sec-nuevo" class="seccion">
+    <label>Clienta</label>
+    <div id="clientaElegida" class="elegida" style="display:none">
+      <div><b id="ceNombre"></b><br><small id="ceTel"></small></div>
+      <button class="btn btn-sec" onclick="quitarClienta()">Cambiar</button>
+    </div>
+    <div id="bloqueBuscar">
+      <input id="buscarClienta" placeholder="Escribí el nombre…" autocomplete="off">
+      <div id="resBuscarClienta" class="lista-busqueda" style="display:none"></div>
+      <button class="link-chico" onclick="toggleNueva()">+ Es una clienta nueva</button>
+      <div id="bloqueNueva" style="display:none">
+        <input id="nuevaNombre" placeholder="Nombre y apellido">
+        <input id="nuevaTel" placeholder="Celular, ej: 11 5049 2209" inputmode="tel" style="margin-top:6px">
       </div>
     </div>
+
+    <label>¿Quién la atiende?</label>
+    <div class="chips" id="elegirProf"></div>
+
+    <label>Fecha</label>
+    <input type="date" id="nfFecha">
+
+    <label>Duración</label>
+    <select id="nfDuracion">
+      <option value="30">30 minutos</option>
+      <option value="45">45 minutos</option>
+      <option value="60" selected>1 hora</option>
+      <option value="90">1 hora y media</option>
+      <option value="120">2 horas</option>
+    </select>
+
+    <label>Tratamiento (opcional, ej: f, radio, ipl)</label>
+    <input id="nfTratamiento" placeholder="Se agrega al título del turno">
+
+    <button class="btn btn-sec" style="width:100%;margin-top:14px" onclick="buscarLibres()">Ver horarios libres</button>
+    <div id="horariosLibres" style="margin-top:10px"></div>
+
+    <div id="msgNuevo" class="mensaje"></div>
+    <button class="btn btn-principal" id="btnGuardarTurno" style="margin-top:14px" onclick="guardarTurno(false)">Guardar turno</button>
+  </section>
+
+  <!-- ===== RECONFIRMAR ===== -->
+  <section id="sec-reconf" class="seccion">
+    <div class="resumen" id="resumenReconf"></div>
+    <div class="chips" id="filtroProfReconf"></div>
+    <div id="listaReconf" class="cargando">Cargando…</div>
+  </section>
+</main>
+
+<nav class="tabs">
+  <button id="tab-agenda" class="activa" onclick="irSeccion('agenda')"><span>📅</span>Agenda</button>
+  <button id="tab-nuevo" onclick="irSeccion('nuevo')"><span>➕</span>Nuevo turno</button>
+  <button id="tab-reconf" onclick="irSeccion('reconf')"><span>✅</span>Reconfirmar</button>
+</nav>
+
+<!-- Modal agregar telefono -->
+<div class="modal-fondo" id="modalTel" onclick="if(event.target===this)cerrarModal()">
+  <div class="modal">
+    <h3>Agregar teléfono</h3>
+    <div style="color:#666;font-size:14px" id="mtTurno"></div>
+    <label>Buscar en la base de clientas</label>
+    <input id="mtBuscar" autocomplete="off" placeholder="Nombre…">
+    <div id="mtResultados" class="lista-busqueda" style="margin-top:6px"></div>
+    <label>O escribí el celular</label>
+    <input id="mtTel" inputmode="tel" placeholder="Ej: 11 5049 2209">
+    <input id="mtNombre" placeholder="Nombre para guardarla en la base (opcional)" style="margin-top:6px">
+    <div class="check"><input type="checkbox" id="mtRecordar" checked><span id="mtRecordarTxt"></span></div>
+    <div id="msgModal" class="mensaje"></div>
+    <div class="acciones">
+      <button class="btn btn-principal" onclick="guardarTelefonoModal()">Guardar</button>
+      <button class="btn btn-sec" style="width:100%" onclick="cerrarModal()">Cancelar</button>
+    </div>
   </div>
-
-  <label>Duración (minutos)</label>
-  <input type="number" id="duracion" value="30" step="5">
-
-  <label>Notas (opcional)</label>
-  <input type="text" id="notas" placeholder="Ej: primera consulta">
-
-  <button class="submit" id="btnGuardar" onclick="guardarTurno()">Guardar turno</button>
-  <div id="estado"></div>
 </div>
 
 <script>
 // ============================================
-// CONFIGURACION - completar con la URL del Web App una vez desplegado
+// CONFIGURACION
 // ============================================
+// URL del Web App (la misma de agosto). Si hacés una implementación NUEVA en vez de
+// una nueva versión de la existente, la URL cambia y hay que pegarla acá.
 const API_URL = 'https://script.google.com/macros/s/AKfycbwF9v055zH6OgIRuHcIw3nc52SatzS1dfg5pi8XRbKz61EqDbuJqoo3FmnxCXQ87bO1nQ/exec';
+const NOMBRE_INSTITUTO = 'Instituto Mariana Barrera';
+// Direccion de esta misma pagina, para armar el link que recibe la clienta
+const URL_PAGINA = location.origin + location.pathname;
 
+// Colores de Google Calendar (para la franja de cada turno)
+const HEX = { '': '#f2a68a', '1': '#7986cb', '2': '#33b679', '3': '#8e24aa', '4': '#e67c73', '5': '#f6bf26',
+  '6': '#f4511e', '7': '#039be5', '8': '#616161', '9': '#3f51b5', '10': '#0b8043', '11': '#d50000' };
+
+// ============================================
+// ESTADO
+// ============================================
+const params = new URLSearchParams(location.search);
+if (params.get('k')) localStorage.setItem('imb_k', params.get('k'));
+const CLAVE = params.get('k') || localStorage.getItem('imb_k') || '';
+
+let seccion = 'agenda';
+let vista = 'dia';
+let fechaAgenda = hoy();
+let fechaReconf = sumarDias(hoy(), 1);
+let filtroAgenda = 'Todas';
+let filtroReconf = 'Todas';
+let profesionales = [];
 let pacientes = [];
-let pacienteElegido = null; // { nombre, telefono }
-let staffElegido = null;
+let turnosCache = {};   // clave -> turno (para los botones)
+let clientaElegida = null;
+let profElegida = null;
+let horaElegida = null;
+let turnoModal = null;
+let pacienteModal = null;
 
-// Poblar los desplegables de hora y minutos
-// Ajustá HORA_DESDE / HORA_HASTA al horario real de atención del consultorio
-const HORA_DESDE = 7;
-const HORA_HASTA = 21;
-const selectH = document.getElementById('horaH');
-const selectM = document.getElementById('horaM');
-
-for (let h = HORA_DESDE; h <= HORA_HASTA; h++) {
-  const val = String(h).padStart(2, '0');
-  selectH.innerHTML += `<option value="${val}">${val} hs</option>`;
+// ============================================
+// FECHAS
+// ============================================
+function ymd(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function hoy() { return ymd(new Date()); }
+function aFecha(s) { const p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+function sumarDias(s, n) { const d = aFecha(s); d.setDate(d.getDate() + n); return ymd(d); }
+function textoDia(s) {
+  const t = aFecha(s).toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
+  if (s === hoy()) return 'Hoy, ' + t;
+  if (s === sumarDias(hoy(), 1)) return 'Mañana, ' + t;
+  return t;
 }
-['00', '15', '30', '45'].forEach(m => {
-  selectM.innerHTML += `<option value="${m}">${m} min</option>`;
-});
+function lunesDe(s) { const d = aFecha(s); const dif = (d.getDay() + 6) % 7; d.setDate(d.getDate() - dif); return ymd(d); }
 
-// Cargar lista de pacientes al abrir la pagina
-fetch(API_URL + '?action=pacientes')
-  .then(r => r.json())
-  .then(data => { pacientes = data.pacientes || []; })
-  .catch(() => { mostrarEstado('No se pudo cargar la base de pacientes. Revisá tu conexión.', 'error'); });
+// ============================================
+// API
+// ============================================
+async function apiGet(action, extra) {
+  const q = new URLSearchParams(Object.assign({ action: action, k: CLAVE }, extra || {}));
+  const r = await fetch(API_URL + '?' + q.toString());
+  const data = await r.json();
+  if (data.status === 'error') throw new Error(data.mensaje);
+  return data;
+}
+async function apiPost(body) {
+  body.k = CLAVE;
+  const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+  const data = await r.json();
+  if (data.status === 'error') throw new Error(data.mensaje);
+  return data;
+}
 
-// Buscador con autocompletar
-const inputBuscar = document.getElementById('buscarPaciente');
-const resultadosDiv = document.getElementById('resultadosBusqueda');
+// ============================================
+// UTILIDADES
+// ============================================
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+function claseEstado(e) { return 'e-' + String(e).replace(/\s+/g, '-'); }
+function textoEstado(e) { return { 'confirmado': 'Confirmó', 'cancelo': 'Canceló', 'no responde': 'No responde', 'mensaje enviado': 'Mensaje enviado', 'quiere cambiar': 'Quiere cambiar' }[e] || ''; }
+function telLindo(t) { return t ? '+' + t : ''; }
 
-inputBuscar.addEventListener('input', function() {
-  const texto = this.value.trim().toLowerCase();
-  if (texto.length < 2) { resultadosDiv.style.display = 'none'; return; }
-
-  const coincidencias = pacientes.filter(p => p.nombre.toLowerCase().includes(texto)).slice(0, 8);
-
-  if (coincidencias.length === 0) {
-    resultadosDiv.innerHTML = '<div class="resultado-item">Sin resultados. Usá "Cargar paciente nuevo" abajo.</div>';
+function linkWhatsApp(t, reconfirmar) {
+  let texto;
+  if (reconfirmar) {
+    let cuando = t.fecha === hoy() ? 'hoy' : t.fecha === sumarDias(hoy(), 1) ? 'mañana' :
+      'el ' + aFecha(t.fecha).toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'numeric' });
+    texto = 'Hola ' + t.nombreSaludo + '! Te escribimos del ' + NOMBRE_INSTITUTO + ' para recordarte tu turno de ' +
+      cuando + ' a las ' + t.inicio + ' hs.\n\nTocá este link para confirmar, cancelar o pedir otro horario:\n' +
+      URL_PAGINA + '?c=' + t.codigo + '\n\n¡Gracias!';
   } else {
-    resultadosDiv.innerHTML = coincidencias.map(p =>
-      `<div class="resultado-item" onclick='elegirPaciente(${JSON.stringify(p)})'>${p.nombre} — ${p.telefono}</div>`
-    ).join('');
+    texto = 'Hola ' + t.nombreSaludo + '! Te escribimos del ' + NOMBRE_INSTITUTO + '.';
   }
-  resultadosDiv.style.display = 'block';
-});
-
-function elegirPaciente(p) {
-  pacienteElegido = p;
-  document.getElementById('nombreSeleccionado').textContent = p.nombre;
-  document.getElementById('telSeleccionado').textContent = p.telefono;
-  document.getElementById('pacienteSeleccionado').style.display = 'block';
-  inputBuscar.value = '';
-  inputBuscar.style.display = 'none';
-  resultadosDiv.style.display = 'none';
-  document.getElementById('formNuevoPaciente').style.display = 'none';
-  document.getElementById('mostrarNuevo').style.display = 'none';
+  return 'https://wa.me/' + t.telefono + '?text=' + encodeURIComponent(texto);
 }
 
-function quitarSeleccion() {
-  pacienteElegido = null;
-  document.getElementById('pacienteSeleccionado').style.display = 'none';
-  inputBuscar.style.display = 'block';
-  document.getElementById('mostrarNuevo').style.display = 'inline-block';
+// ============================================
+// NAVEGACION
+// ============================================
+function irSeccion(s) {
+  seccion = s;
+  ['agenda', 'nuevo', 'reconf'].forEach(x => {
+    document.getElementById('sec-' + x).classList.toggle('activa', x === s);
+    document.getElementById('tab-' + x).classList.toggle('activa', x === s);
+  });
+  document.getElementById('tituloSeccion').textContent = { agenda: 'Agenda', nuevo: 'Nuevo turno', reconf: 'Reconfirmar turnos' }[s];
+  document.getElementById('navFecha').style.display = s === 'nuevo' ? 'none' : 'flex';
+  refrescar();
+}
+function moverFecha(n) {
+  if (seccion === 'agenda') fechaAgenda = sumarDias(fechaAgenda, vista === 'semana' ? 7 * n : n);
+  else fechaReconf = sumarDias(fechaReconf, n);
+  refrescar();
+}
+function irHoy() {
+  if (seccion === 'agenda') fechaAgenda = hoy(); else fechaReconf = hoy();
+  refrescar();
+}
+function cambiarVista(v) {
+  vista = v;
+  document.getElementById('vistaDia').classList.toggle('sel', v === 'dia');
+  document.getElementById('vistaSemana').classList.toggle('sel', v === 'semana');
+  refrescar();
+}
+function refrescar() {
+  if (seccion === 'agenda') cargarAgenda();
+  if (seccion === 'reconf') cargarReconf();
 }
 
-function toggleNuevoPaciente() {
-  const div = document.getElementById('formNuevoPaciente');
-  div.style.display = div.style.display === 'none' ? 'block' : 'none';
+function pintarFiltros(idCont, actual, turnos, alElegir) {
+  const nombres = ['Todas'].concat(profesionales);
+  if (turnos.some(t => t.profesional === 'Sin asignar')) nombres.push('Sin asignar');
+  document.getElementById(idCont).innerHTML = nombres.map(n =>
+    `<button class="chip ${n === actual ? 'sel' : ''}" onclick="${alElegir}('${esc(n)}')">${esc(n)}</button>`).join('');
 }
 
-function elegirStaff(nombre) {
-  staffElegido = nombre;
-  document.querySelectorAll('.staff-btn').forEach(b => b.classList.remove('selected'));
-  document.querySelector(`.staff-btn[data-staff="${nombre}"]`).classList.add('selected');
-}
-
-function mostrarEstado(msg, tipo) {
-  const el = document.getElementById('estado');
-  el.textContent = msg;
-  el.className = tipo;
-}
-
-async function guardarTurno() {
-  const fecha = document.getElementById('fecha').value;
-  const hora = document.getElementById('horaH').value + ':' + document.getElementById('horaM').value;
-  const duracion = parseInt(document.getElementById('duracion').value || '30', 10);
-  const notas = document.getElementById('notas').value.trim();
-
-  // Validaciones
-  let nombrePaciente, telefonoPaciente;
-
-  const nuevoNombre = document.getElementById('nuevoNombre').value.trim();
-  const nuevoTelefono = document.getElementById('nuevoTelefono').value.trim();
-
-  if (pacienteElegido) {
-    nombrePaciente = pacienteElegido.nombre;
-    telefonoPaciente = pacienteElegido.telefono;
-  } else if (nuevoNombre && nuevoTelefono) {
-    nombrePaciente = nuevoNombre;
-    telefonoPaciente = nuevoTelefono;
-  } else {
-    mostrarEstado('Elegí un paciente existente o cargá uno nuevo.', 'error');
-    return;
-  }
-
-  if (!staffElegido) { mostrarEstado('Elegí quién atiende el turno.', 'error'); return; }
-  if (!fecha || !hora) { mostrarEstado('Completá fecha y hora.', 'error'); return; }
-
-  const btn = document.getElementById('btnGuardar');
-  btn.disabled = true;
-  btn.textContent = 'Guardando...';
-
+// ============================================
+// AGENDA
+// ============================================
+async function cargarAgenda() {
+  const cont = document.getElementById('listaAgenda');
+  let desde = fechaAgenda, hasta = fechaAgenda;
+  if (vista === 'semana') { desde = lunesDe(fechaAgenda); hasta = sumarDias(desde, 6); }
+  document.getElementById('textoFecha').textContent = vista === 'semana'
+    ? 'Semana del ' + aFecha(desde).toLocaleDateString('es-AR', { day: 'numeric', month: 'long' })
+    : textoDia(fechaAgenda);
+  cont.className = 'cargando'; cont.textContent = 'Cargando…';
   try {
-    // Si es paciente nuevo, primero lo damos de alta
-    if (!pacienteElegido) {
-      await fetch(API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action: 'crearPaciente', nombre: nombrePaciente, telefono: telefonoPaciente })
-      });
-    }
-
-    const resp = await fetch(API_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({
-        action: 'crearTurno',
-        paciente: nombrePaciente,
-        telefono: telefonoPaciente,
-        profesional: staffElegido,
-        fecha: fecha,
-        hora: hora,
-        duracionMinutos: duracion,
-        notas: notas
-      })
-    });
-
-    const data = await resp.json();
-
-    if (data.status === 'ok') {
-      mostrarEstado('✓ Turno guardado correctamente', 'ok');
-      setTimeout(() => location.reload(), 1500);
+    const data = await apiGet('turnos', { desde: desde, hasta: hasta });
+    if (seccion !== 'agenda') return;
+    data.turnos.forEach(t => turnosCache[t.clave] = t);
+    pintarFiltros('filtroProf', filtroAgenda, data.turnos, 'filtrarAgenda');
+    const lista = data.turnos.filter(t => filtroAgenda === 'Todas' || t.profesional === filtroAgenda);
+    cont.className = '';
+    if (!lista.length) { cont.innerHTML = '<div class="vacio">No hay turnos cargados.</div>'; return; }
+    if (vista === 'dia') {
+      cont.innerHTML = lista.map(t => tarjeta(t, false)).join('');
     } else {
-      mostrarEstado('Error: ' + data.mensaje, 'error');
+      let html = '', dia = '';
+      lista.forEach(t => {
+        if (t.fecha !== dia) { dia = t.fecha; html += `<div class="dia-titulo">${esc(textoDia(dia))}</div>`; }
+        html += tarjeta(t, false);
+      });
+      cont.innerHTML = html;
     }
   } catch (err) {
-    mostrarEstado('Error de conexión. Intentá de nuevo.', 'error');
-  } finally {
-    btn.disabled = false;
-    btn.textContent = 'Guardar turno';
+    cont.className = 'vacio'; cont.textContent = 'No se pudo cargar: ' + err.message;
   }
 }
-</script>
+function filtrarAgenda(n) { filtroAgenda = n; cargarAgenda(); }
 
+function tarjeta(t, reconfirmar) {
+  const color = HEX[t.colorId] || HEX[''];
+  const estado = t.estado ? `<span class="estado ${claseEstado(t.estado)}">${textoEstado(t.estado)}${t.origen === 'clienta' ? ' (por link)' : ''}</span>` : '';
+  const claseCard = t.estado === 'quiere cambiar' ? 'cambiar' : t.estado === 'cancelo' ? 'cancelado' : '';
+  let acciones = '';
+  if (t.telefono) {
+    const conLink = reconfirmar && t.estado !== 'quiere cambiar';
+    acciones += `<a class="btn btn-wa" href="${linkWhatsApp(t, conLink)}" target="_blank"
+                  onclick="alAbrirWhatsApp('${t.clave}', ${conLink})">${conLink ? 'Reconfirmar por WhatsApp' : 'Escribirle por WhatsApp'}</a>`;
+  } else {
+    acciones += `<button class="btn btn-sec" onclick="abrirModal('${t.clave}')">Agregar teléfono</button>`;
+  }
+  if (reconfirmar) {
+    acciones += `<div class="acciones" style="width:100%">
+      <button class="btn btn-ok ${t.estado === 'confirmado' ? 'marcado' : ''}" onclick="marcar('${t.clave}','confirmado')">✓ Confirmó</button>
+      <button class="btn btn-no ${t.estado === 'cancelo' ? 'marcado' : ''}" onclick="marcar('${t.clave}','cancelo')">✕ Canceló</button>
+      <button class="btn btn-nr ${t.estado === 'no responde' ? 'marcado' : ''}" onclick="marcar('${t.clave}','no responde')">No responde</button>
+    </div>`;
+  }
+  return `<div class="card ${claseCard}" style="border-left-color:${color}">
+    <div class="fila1"><span class="hora">${t.inicio} – ${t.fin}</span>${estado}</div>
+    <div class="nombre">${esc(t.titulo)}</div>
+    <div class="prof">${esc(t.profesional)}${t.telefono ? ' · ' + telLindo(t.telefono) : ''}</div>
+    <div class="acciones">${acciones}</div>
+  </div>`;
+}
+
+// ============================================
+// RECONFIRMAR
+// ============================================
+async function cargarReconf() {
+  const cont = document.getElementById('listaReconf');
+  document.getElementById('textoFecha').textContent = textoDia(fechaReconf);
+  cont.className = 'cargando'; cont.textContent = 'Cargando…';
+  try {
+    const data = await apiGet('turnos', { desde: fechaReconf, hasta: fechaReconf });
+    if (seccion !== 'reconf') return;
+    data.turnos.forEach(t => turnosCache[t.clave] = t);
+    pintarFiltros('filtroProfReconf', filtroReconf, data.turnos, 'filtrarReconf');
+    const lista = data.turnos.filter(t => filtroReconf === 'Todas' || t.profesional === filtroReconf);
+    const c = e => lista.filter(t => t.estado === e).length;
+    const sinRespuesta = lista.filter(t => !t.estado || t.estado === 'mensaje enviado' || t.estado === 'no responde').length;
+    document.getElementById('resumenReconf').innerHTML =
+      `<div><b>${c('confirmado')}</b>Confirmaron</div><div><b>${c('cancelo')}</b>Cancelaron</div>` +
+      `<div><b>${c('quiere cambiar')}</b>Quieren cambiar</div><div><b>${sinRespuesta}</b>Sin respuesta</div>`;
+    // Primero las que quieren cambiar, despues el resto por horario
+    const cambiar = lista.filter(t => t.estado === 'quiere cambiar');
+    const resto = lista.filter(t => t.estado !== 'quiere cambiar');
+    let html = '';
+    if (cambiar.length) html += `<div class="aviso-cambiar">${cambiar.length === 1 ? '1 clienta pidió' : cambiar.length + ' clientas pidieron'} cambiar el turno. Escribile para darle otro horario.</div>`;
+    html += cambiar.concat(resto).map(t => tarjeta(t, true)).join('');
+    cont.className = '';
+    cont.innerHTML = lista.length ? html : '<div class="vacio">No hay turnos ese día.</div>';
+  } catch (err) {
+    cont.className = 'vacio'; cont.textContent = 'No se pudo cargar: ' + err.message;
+  }
+}
+function filtrarReconf(n) { filtroReconf = n; cargarReconf(); }
+
+async function marcar(clave, estado) {
+  const t = turnosCache[clave];
+  const nuevo = t.estado === estado ? '' : estado; // tocar de nuevo lo desmarca
+  try {
+    await apiPost({ action: 'marcarEstado', clave: clave, fecha: t.fecha, inicio: t.inicio, titulo: t.titulo, estado: nuevo });
+    refrescar();
+  } catch (err) { alert('No se pudo guardar: ' + err.message); }
+}
+
+function alAbrirWhatsApp(clave, reconfirmar) {
+  const t = turnosCache[clave];
+  if (reconfirmar && !t.estado) {
+    apiPost({ action: 'marcarEstado', clave: clave, fecha: t.fecha, inicio: t.inicio, titulo: t.titulo, estado: 'mensaje enviado' })
+      .then(() => setTimeout(refrescar, 800)).catch(() => {});
+  }
+}
+
+// ============================================
+// MODAL AGREGAR TELEFONO
+// ============================================
+function abrirModal(clave) {
+  turnoModal = turnosCache[clave];
+  pacienteModal = null;
+  document.getElementById('mtTurno').textContent = turnoModal.titulo + ' · ' + textoDia(turnoModal.fecha) + ' ' + turnoModal.inicio;
+  document.getElementById('mtBuscar').value = turnoModal.alias.split(' ')[0] || '';
+  document.getElementById('mtTel').value = '';
+  document.getElementById('mtNombre').value = '';
+  document.getElementById('mtRecordarTxt').textContent = 'Usar este teléfono la próxima vez que aparezca "' + turnoModal.alias + '"';
+  document.getElementById('mtRecordar').checked = !!turnoModal.alias;
+  document.getElementById('msgModal').className = 'mensaje';
+  buscarEnModal();
+  document.getElementById('modalTel').style.display = 'flex';
+}
+function cerrarModal() { document.getElementById('modalTel').style.display = 'none'; }
+
+function buscarEnModal() {
+  const txt = norm(document.getElementById('mtBuscar').value.trim());
+  const res = document.getElementById('mtResultados');
+  if (txt.length < 2) { res.innerHTML = ''; return; }
+  const encontradas = pacientes.filter(p => norm(p.nombre).includes(txt)).slice(0, 10);
+  res.innerHTML = encontradas.length ? encontradas.map((p, i) =>
+    `<div onclick="elegirEnModal(${pacientes.indexOf(p)})">${esc(p.nombre)}<br><small>${telLindo(p.telefono)}</small></div>`).join('')
+    : '<div><small>No está en la base. Escribí el celular abajo.</small></div>';
+}
+function elegirEnModal(i) {
+  pacienteModal = pacientes[i];
+  document.getElementById('mtTel').value = pacienteModal.telefono;
+  document.getElementById('mtNombre').value = pacienteModal.nombre;
+  document.getElementById('mtResultados').innerHTML = `<div><b>✓ ${esc(pacienteModal.nombre)}</b></div>`;
+}
+
+async function guardarTelefonoModal() {
+  const tel = document.getElementById('mtTel').value.trim();
+  const nombre = document.getElementById('mtNombre').value.trim();
+  const msg = document.getElementById('msgModal');
+  if (!tel) { msg.textContent = 'Elegí una clienta de la base o escribí el celular.'; msg.className = 'mensaje error'; return; }
+  try {
+    await apiPost({
+      action: 'guardarTelefono', clave: turnoModal.clave, fecha: turnoModal.fecha, inicio: turnoModal.inicio,
+      titulo: turnoModal.titulo, telefono: tel, nombre: nombre, alias: turnoModal.alias,
+      recordar: document.getElementById('mtRecordar').checked,
+      pacienteNuevo: !pacienteModal && !!nombre
+    });
+    if (!pacienteModal && nombre) pacientes.push({ nombre: nombre, telefono: tel.replace(/\D/g, '') });
+    cerrarModal();
+    refrescar();
+  } catch (err) { msg.textContent = err.message; msg.className = 'mensaje error'; }
+}
+
+// ============================================
+// NUEVO TURNO
+// ============================================
+function pintarProfesionales() {
+  document.getElementById('elegirProf').innerHTML = profesionales.map(p =>
+    `<button class="chip ${p === profElegida ? 'sel' : ''}" onclick="elegirProf('${esc(p)}')">${esc(p)}</button>`).join('');
+}
+function elegirProf(p) { profElegida = p; horaElegida = null; pintarProfesionales(); document.getElementById('horariosLibres').innerHTML = ''; }
+
+document.getElementById('buscarClienta').addEventListener('input', function () {
+  const txt = norm(this.value.trim());
+  const res = document.getElementById('resBuscarClienta');
+  if (txt.length < 2) { res.style.display = 'none'; return; }
+  const encontradas = pacientes.filter(p => norm(p.nombre).includes(txt)).slice(0, 10);
+  res.innerHTML = encontradas.length ? encontradas.map(p =>
+    `<div onclick="elegirClienta(${pacientes.indexOf(p)})">${esc(p.nombre)}<br><small>${telLindo(p.telefono)}</small></div>`).join('')
+    : '<div><small>No está en la base. Tocá "Es una clienta nueva".</small></div>';
+  res.style.display = 'block';
+});
+document.getElementById('mtBuscar').addEventListener('input', buscarEnModal);
+
+function elegirClienta(i) {
+  clientaElegida = pacientes[i];
+  document.getElementById('ceNombre').textContent = clientaElegida.nombre;
+  document.getElementById('ceTel').textContent = telLindo(clientaElegida.telefono);
+  document.getElementById('clientaElegida').style.display = 'flex';
+  document.getElementById('bloqueBuscar').style.display = 'none';
+  document.getElementById('resBuscarClienta').style.display = 'none';
+}
+function quitarClienta() {
+  clientaElegida = null;
+  document.getElementById('clientaElegida').style.display = 'none';
+  document.getElementById('bloqueBuscar').style.display = 'block';
+  document.getElementById('buscarClienta').value = '';
+}
+function toggleNueva() {
+  const b = document.getElementById('bloqueNueva');
+  b.style.display = b.style.display === 'none' ? 'block' : 'none';
+}
+
+async function buscarLibres() {
+  const cont = document.getElementById('horariosLibres');
+  const fecha = document.getElementById('nfFecha').value;
+  if (!profElegida) { cont.innerHTML = '<div class="mensaje error">Elegí primero quién la atiende.</div>'; return; }
+  if (!fecha) { cont.innerHTML = '<div class="mensaje error">Elegí la fecha.</div>'; return; }
+  cont.innerHTML = '<div class="cargando">Buscando…</div>';
+  horaElegida = null;
+  try {
+    const data = await apiGet('libres', { fecha: fecha, profesional: profElegida, duracion: document.getElementById('nfDuracion').value });
+    if (!data.libres.length) { cont.innerHTML = `<div class="vacio">${esc(data.aviso || 'No quedan horarios libres ese día.')}</div>`; return; }
+    cont.innerHTML = '<label>Horarios libres de ' + esc(profElegida) + '</label><div class="horarios">' +
+      data.libres.map(h => `<button class="chip" onclick="elegirHora(this,'${h}')">${h}</button>`).join('') + '</div>';
+  } catch (err) { cont.innerHTML = '<div class="mensaje error">' + esc(err.message) + '</div>'; }
+}
+function elegirHora(btn, h) {
+  horaElegida = h;
+  document.querySelectorAll('#horariosLibres .chip').forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+}
+
+async function guardarTurno(forzar) {
+  const msg = document.getElementById('msgNuevo');
+  const mostrar = (t, tipo) => { msg.textContent = t; msg.className = 'mensaje ' + tipo; };
+  let nombre, telefono, nueva = false;
+  if (clientaElegida) { nombre = clientaElegida.nombre; telefono = clientaElegida.telefono; }
+  else {
+    nombre = document.getElementById('nuevaNombre').value.trim();
+    telefono = document.getElementById('nuevaTel').value.trim();
+    nueva = true;
+    if (!nombre) return mostrar('Elegí una clienta o cargá una nueva.', 'error');
+  }
+  if (!profElegida) return mostrar('Elegí quién la atiende.', 'error');
+  if (!horaElegida) return mostrar('Tocá "Ver horarios libres" y elegí un horario.', 'error');
+
+  const btn = document.getElementById('btnGuardarTurno');
+  btn.disabled = true; btn.textContent = 'Guardando…';
+  try {
+    const r = await apiPost({
+      action: 'crearTurno', nombre: nombre, telefono: telefono, pacienteNuevo: nueva,
+      profesional: profElegida, fecha: document.getElementById('nfFecha').value, hora: horaElegida,
+      duracion: document.getElementById('nfDuracion').value,
+      tratamiento: document.getElementById('nfTratamiento').value, forzar: forzar
+    });
+    if (r.status === 'choque') {
+      if (confirm(r.mensaje + ' ¿Lo guardo igual?')) return guardarTurno(true);
+      return mostrar('No se guardó.', 'error');
+    }
+    mostrar('✓ Turno guardado: ' + r.titulo + ' · ' + textoDia(document.getElementById('nfFecha').value) + ' ' + horaElegida, 'ok');
+    if (nueva && telefono) pacientes.push({ nombre: nombre, telefono: telefono.replace(/\D/g, '') });
+    quitarClienta();
+    document.getElementById('nuevaNombre').value = '';
+    document.getElementById('nuevaTel').value = '';
+    document.getElementById('nfTratamiento').value = '';
+    document.getElementById('horariosLibres').innerHTML = '';
+    horaElegida = null;
+  } catch (err) { mostrar('Error: ' + err.message, 'error'); }
+  finally { btn.disabled = false; btn.textContent = 'Guardar turno'; }
+}
+
+// ============================================
+// INICIO
+// ============================================
+// ============================================
+// PAGINA DE LA CLIENTA (cuando el link trae ?c=)
+// ============================================
+async function iniciarClienta(codigo) {
+  document.querySelector('header').style.display = 'none';
+  document.querySelector('nav.tabs').style.display = 'none';
+  document.title = 'Tu turno - ' + NOMBRE_INSTITUTO;
+  const main = document.querySelector('main');
+  main.innerHTML = '<div class="cliente"><div class="caja" id="cajaCliente"><div class="cargando">Cargando tu turno…</div></div></div>';
+  const caja = document.getElementById('cajaCliente');
+  let cita;
+  try {
+    const r = await fetch(API_URL + '?' + new URLSearchParams({ action: 'cita', c: codigo }));
+    cita = await r.json();
+    if (cita.status === 'error') throw new Error(cita.mensaje);
+  } catch (err) {
+    caja.innerHTML = `<div class="marca">${esc(NOMBRE_INSTITUTO)}</div><p>No pudimos abrir tu turno. Respondé el WhatsApp y te ayudamos.</p>`;
+    return;
+  }
+  if (!cita.existe) {
+    caja.innerHTML = `<div class="marca">${esc(NOMBRE_INSTITUTO)}</div><p>Este turno ya no está en la agenda. Si tenés dudas, respondé el WhatsApp.</p>`;
+    return;
+  }
+  const cuando = aFecha(cita.fecha).toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
+  const pintar = (estado, aviso) => {
+    const yaRespondio = { 'confirmado': '✓ Confirmaste tu turno. ¡Te esperamos!', 'cancelo': 'Cancelaste tu turno. ¡Gracias por avisar!',
+      'quiere cambiar': 'Pediste cambiar el turno. Te vamos a escribir para darte otro horario.' }[estado];
+    let html = `<div class="marca">${esc(NOMBRE_INSTITUTO)}</div>
+      <h2>Hola ${esc(cita.nombre)}</h2>
+      <div class="cuando">Tu turno es el <b>${esc(cuando)}</b><br>a las <b>${esc(cita.inicio)} hs</b>.</div>`;
+    if (cita.paso) { caja.innerHTML = html + '<p>Este turno ya pasó.</p>'; return; }
+    if (yaRespondio) html += `<p style="font-size:16px"><b>${yaRespondio}</b></p><p style="color:#888;font-size:13px">Si cambiaste de idea, tocá otra opción.</p>`;
+    if (aviso) html += `<div class="mensaje error" style="display:block">${esc(aviso)}</div>`;
+    html += `<button class="btn btn-ok" onclick="responderClienta('confirmo')">✓ Confirmo</button>
+      <button class="btn btn-nr" onclick="responderClienta('cambiar')">Quiero cambiar el horario</button>
+      <button class="btn btn-no" onclick="responderClienta('cancelo')">✕ Cancelo</button>`;
+    caja.innerHTML = html;
+  };
+  window.responderClienta = async (respuesta) => {
+    if (respuesta === 'cancelo' && !confirm('¿Seguro que querés cancelar tu turno?')) return;
+    caja.querySelectorAll('button').forEach(b => b.disabled = true);
+    try {
+      const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'responderCita', c: codigo, respuesta: respuesta }) });
+      const d = await r.json();
+      if (d.status === 'error') throw new Error(d.mensaje);
+      cita.estado = d.estado;
+      pintar(d.estado);
+    } catch (err) { pintar(cita.estado, 'No se pudo guardar: ' + err.message); }
+  };
+  pintar(cita.estado);
+}
+
+async function iniciar() {
+  if (params.get('c')) return iniciarClienta(params.get('c'));
+  if (!CLAVE) {
+    document.querySelector('main').innerHTML = '<div class="vacio">Abrí la app con el link completo que te pasaron.</div>';
+    return;
+  }
+  document.getElementById('nfFecha').value = hoy();
+  try {
+    const cfg = await apiGet('config');
+    profesionales = cfg.profesionales;
+    pintarProfesionales();
+  } catch (err) {
+    document.getElementById('listaAgenda').textContent = 'No se pudo conectar: ' + err.message;
+    return;
+  }
+  cargarAgenda();
+  apiGet('pacientes').then(d => pacientes = d.pacientes).catch(() => {});
+}
+iniciar();
+</script>
 </body>
 </html>
